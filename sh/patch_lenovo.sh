@@ -56,7 +56,7 @@ echo "Optimize apktool.yml doNotCompress"
 awk '
   /^doNotCompress:/ { in_dnc=1; print; next }
   in_dnc && /^[[:space:]]*- / {
-    if ($0 ~ /resources\.arsc/ || $0 ~ /^[[:space:]]*- so$/) print
+    if ($0 ~ /resources\.arsc/) print
     next
   }
   in_dnc && !/^[[:space:]]*- / { in_dnc=0 }
