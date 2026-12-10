@@ -52,17 +52,18 @@ oncreate=$(grep -n -m 1 'onCreate' AzurLane/smali_classes7/com/unity3d/player/Un
 sed -ir "s#\($oncreate\)#.method private static native init(Landroid/content/Context;)V\n.end method\n\n\1#" AzurLane/smali_classes7/com/unity3d/player/UnityPlayerActivity.smali
 sed -ir "s#\($oncreate\)#\1\n    const-string v0, \"Dev_Liu\"\n\n\    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V\n\n    invoke-static {p0}, Lcom/unity3d/player/UnityPlayerActivity;->init(Landroid/content/Context;)V\n#" AzurLane/smali_classes7/com/unity3d/player/UnityPlayerActivity.smali
 
-echo "Optimize apktool.yml doNotCompress"
+echo "Optimize apktool.yml doNotCompress (only remove so)"
 awk '
   /^doNotCompress:/ { in_dnc=1; print; next }
   in_dnc && /^[[:space:]]*- / {
-    if ($0 ~ /resources\.arsc/ || $0 ~ /^[[:space:]]*- arsc$/) print
+    if ($0 ~ /^[[:space:]]*- so$/) next
+    print
     next
   }
   in_dnc && !/^[[:space:]]*- / { in_dnc=0 }
   { print }
 ' AzurLane/apktool.yml > AzurLane/apktool.yml.tmp && mv AzurLane/apktool.yml.tmp AzurLane/apktool.yml
-grep -A 5 "^doNotCompress:" AzurLane/apktool.yml || true
+grep -A 10 "^doNotCompress:" AzurLane/apktool.yml || true
 
 echo "Build Patched Azur Lane apk"
 java -jar apktool.jar  b -f AzurLane -o AzurLane.patched.apk
