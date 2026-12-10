@@ -56,12 +56,13 @@ echo "Optimize apktool.yml doNotCompress"
 awk '
   /^doNotCompress:/ { in_dnc=1; print; next }
   in_dnc && /^[[:space:]]*- / {
-    if ($0 ~ /resources\.arsc/) print
+    if ($0 ~ /resources\.arsc/ || $0 ~ /^[[:space:]]*- arsc$/) print
     next
   }
   in_dnc && !/^[[:space:]]*- / { in_dnc=0 }
   { print }
 ' AzurLane/apktool.yml > AzurLane/apktool.yml.tmp && mv AzurLane/apktool.yml.tmp AzurLane/apktool.yml
+grep -A 5 "^doNotCompress:" AzurLane/apktool.yml || true
 
 echo "Build Patched Azur Lane apk"
 java -jar apktool.jar  b -f AzurLane -o AzurLane.patched.apk
